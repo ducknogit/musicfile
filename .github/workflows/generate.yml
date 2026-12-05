@@ -28,16 +28,13 @@ jobs:
           import json
           from urllib.parse import quote
 
+          REPO = "ducknogit/musicfile"
+          BRANCH = "main"
           MUSIC_DIR = "music"
-          BASE_URL = "https://goctool.vn/files/music/"
 
           EXTENSIONS = {
-              ".mp3",
-              ".wav",
-              ".flac",
-              ".ogg",
-              ".m4a",
-              ".aac"
+              ".mp3", ".wav", ".flac",
+              ".ogg", ".m4a", ".aac"
           }
 
           songs = []
@@ -51,19 +48,21 @@ jobs:
                   if ext not in EXTENSIONS:
                       continue
 
+                  path = os.path.relpath(
+                      os.path.join(root, filename),
+                      "."
+                  ).replace(os.sep, "/")
+
                   songs.append(
-                      BASE_URL + quote(filename, safe="")
+                      "https://raw.githubusercontent.com/"
+                      + REPO + "/" + BRANCH + "/"
+                      + quote(path, safe="/")
                   )
 
           os.makedirs("api", exist_ok=True)
 
           with open("api/index.json", "w", encoding="utf-8") as f:
-              json.dump(
-                  songs,
-                  f,
-                  ensure_ascii=False,
-                  indent=2
-              )
+              json.dump(songs, f, ensure_ascii=False, indent=2)
 
           print(f"Generated {len(songs)} music URLs")
           PY
